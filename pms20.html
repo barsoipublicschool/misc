@@ -1,572 +1,1254 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087f5b">
 <title>Homeopathic Patient Management System</title>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <style>
-:root {
-  --primary:#087f8c; --secondary:#075b66; --light:#e9f7f8; --bg:#f4f7fa;
-  --white:#ffffff; --text:#253746; --muted:#718096; --danger:#dc3545; --success:#198754;
-  --border:#e1e8ed; --shadow:0 3px 12px rgba(0,0,0,.07);
+:root{--green:#087f5b;--dark:#07513d;--light:#e9f7f1;--bg:#f4f7f6;--text:#20312b;--muted:#66756f;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--green);color:#fff;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0}
+header small{opacity:.9}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+aside{width:225px;background:#fff;border-right:1px solid #dce6e1;padding:12px;flex-shrink:0}
+nav button{width:100%;border:0;background:transparent;text-align:left;padding:11px 10px;margin:2px 0;border-radius:8px;font-size:14px;color:#34483f;cursor:pointer}
+nav button.active,nav button:hover{background:var(--light);color:var(--dark);font-weight:bold}
+main{padding:18px;width:100%;max-width:1500px;margin:auto;min-width:0}
+.page{display:none}
+.page.active{display:block}
+h2{margin:4px 0 15px;font-size:22px}
+h3{margin:0 0 12px;color:var(--dark);font-size:17px}
+.card{background:#fff;border:1px solid #e0e9e4;border-radius:12px;padding:16px;margin-bottom:15px;box-shadow:0 2px 7px #153c2b08}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.stat{background:#fff;border-left:4px solid var(--green);border-radius:10px;padding:17px}
+.stat b{font-size:25px;display:block;color:var(--dark);margin-top:8px}
+label{display:block;font-size:13px;font-weight:600;margin:8px 0 5px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd8d1;border-radius:7px;font:inherit;background:#fff;color:#20312b}
+textarea{min-height:75px;resize:vertical}
+.field{min-width:0}
+button,.btn{background:var(--green);color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;font-size:14px}
+button.secondary{background:#64756d}
+button.danger{background:#b9382c}
+button:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.muted{color:var(--muted);font-size:13px}
+.notice{padding:11px;border-radius:8px;background:#fff8df;border:1px solid #f0df9c;font-size:13px;margin:10px 0}
+.success{color:#087f5b}
+.error{color:#b9382c}
+.status{padding:8px 0;font-size:13px}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:650px;background:#fff}
+th,td{padding:9px;border-bottom:1px solid #e4ebe7;text-align:left;font-size:13px}
+th{background:#edf6f1;color:#244d3d}
+.question-section{border:1px solid #dfe9e3;border-radius:10px;padding:13px;margin:12px 0;background:#fbfdfc}
+.question{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1.2fr);gap:12px;align-items:center;border-bottom:1px solid #edf1ee;padding:8px 0}
+.question:last-child{border:0}
+.question label{margin:0;font-weight:500;line-height:1.4}
+.report{white-space:pre-wrap;line-height:1.65;background:#f7fbf8;padding:15px;border-radius:9px;border:1px solid #dce9e1}
+#mobileMenu{display:none}
+.pill{display:inline-block;background:#e8f5ef;padding:4px 8px;border-radius:20px;font-size:12px}
+@media(max-width:760px){
+.layout{display:block}
+aside{display:none;width:100%;border:0}
+aside.open{display:block}
+main{padding:12px}
+header h1{font-size:16px}
+#mobileMenu{display:block}
+.question{grid-template-columns:1fr;gap:4px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat{padding:12px}
+.stat b{font-size:21px}
 }
-* { box-sizing:border-box; }
-body { margin:0; font-family:Arial, sans-serif; background:var(--bg); color:var(--text); }
-button,input,select,textarea { font:inherit; }
-button { cursor:pointer; }
-.app { display:flex; min-height:100vh; }
-.sidebar { width:245px; background:#073b43; color:white; position:fixed; top:0; bottom:0; left:0; overflow-y:auto; z-index:1000; }
-.brand { padding:22px 15px; text-align:center; border-bottom:1px solid rgba(255,255,255,.15); }
-.brand h2 { margin:0; font-size:19px; }
-.brand small { color:#b9e3e6; }
-.menu { padding:12px 8px; }
-.menu button { display:block; width:100%; padding:13px 14px; margin:3px 0; border:0; background:transparent; color:#d7eeee; text-align:left; border-radius:7px; font-size:14px; }
-.menu button:hover, .menu button.active { background:var(--primary); color:white; }
-.main { margin-left:245px; width:calc(100% - 245px); }
-.topbar { background:white; padding:13px 20px; box-shadow:var(--shadow); display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; }
-.topbar h3 { margin:0; }
-.content { padding:22px; }
-.page { display:none; }
-.page.active { display:block; }
-.page-title { margin:0 0 18px; font-size:23px; }
-.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:15px; margin-bottom:22px; }
-.stat-card { background:white; padding:20px; border-radius:10px; box-shadow:var(--shadow); border-left:4px solid var(--primary); }
-.stat-card h3 { margin:0; font-size:27px; color:var(--primary); }
-.stat-card p { margin:8px 0 0; color:var(--muted); font-size:13px; }
-.panel { background:white; padding:20px; border-radius:10px; box-shadow:var(--shadow); margin-bottom:20px; }
-.panel h3 { margin-top:0; }
-.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
-.form-group { display:flex; flex-direction:column; gap:7px; }
-.form-group.full { grid-column:1/-1; }
-label { font-size:13px; font-weight:bold; }
-input,select,textarea { width:100%; padding:11px; border:1px solid var(--border); border-radius:6px; background:white; outline:none; }
-input:focus,select:focus,textarea:focus { border-color:var(--primary); }
-textarea { min-height:85px; resize:vertical; }
-.btn { padding:10px 16px; border:0; border-radius:6px; background:var(--primary); color:white; font-size:13px; margin:3px; }
-.btn:hover { opacity:.9; }
-.btn-success { background:var(--success); }
-.btn-secondary { background:#64748b; }
-.table-wrap { width:100%; overflow-x:auto; }
-table { width:100%; border-collapse:collapse; min-width:650px; }
-th,td { padding:11px; border-bottom:1px solid var(--border); text-align:left; font-size:13px; }
-th { background:var(--light); color:var(--secondary); }
-tr:hover { background:#f8fbfc; }
-.search-box { max-width:350px; margin-bottom:15px; }
-#loader { display:none; position:fixed; inset:0; background:rgba(255,255,255,.7); z-index:4000; align-items:center; justify-content:center; font-size:18px; color:var(--primary); }
-.ai-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 15px; margin-top: 15px; }
-.ai-title { color: #166534; font-weight: bold; font-size: 16px; margin-bottom: 10px; }
-.ai-suggestion-content { font-size: 13px; line-height: 1.6; color: #1e293b; white-space: pre-wrap; }
-@media(max-width:850px) {
-  .sidebar { left:-260px; } .sidebar.open { left:0; } .main { margin-left:0; width:100%; }
-  .form-grid { grid-template-columns:1fr; }
+@media print{
+header,aside,.no-print{display:none!important}
+main{padding:0}
+.page{display:none!important}
+#prescription.page.active{display:block!important}
+.card{box-shadow:none;border:0}
 }
 </style>
 </head>
 <body>
 
-<div id="loader">Please wait...</div>
-
-<div class="app">
-<aside class="sidebar" id="sidebar">
-  <div class="brand">
-    <h2>HOMEOPATHY</h2>
-    <small>Patient Management System</small>
-  </div>
-  <div class="menu">
-    <button class="active" onclick="showPage('dashboard',this)">🏠 Dashboard</button>
-    <button onclick="showPage('patients',this)">👥 Patient Registration</button>
-    <button onclick="showPage('patientList',this)">📋 Patient List</button>
-    <button onclick="showPage('caseHistory',this)">📁 Case History</button>
-    <button onclick="showPage('aiDoctor',this)">🤖 AI Remedy Prescriber</button>
-    <button onclick="showPage('visits',this)">🩺 Visits & Follow-up</button>
-    <button onclick="showPage('medicines',this)">💊 Medicine Records</button>
-    <button onclick="showPage('investigations',this)">🧪 Investigations</button>
-    <button onclick="showPage('appointments',this)">📅 Appointments</button>
-    <button onclick="showPage('billing',this)">🧾 Billing & Payments</button>
-    <button onclick="showPage('inventory',this)">📦 Medicine Inventory</button>
-    <button onclick="showPage('reports',this)">📊 Reports</button>
-  </div>
-</aside>
-
-<main class="main">
-<header class="topbar">
-  <div style="display:flex;align-items:center;gap:10px">
-    <h3 id="topTitle">Dashboard</h3>
-  </div>
-  <div class="top-actions">
-    <button class="btn btn-secondary" onclick="toggleLanguage()">हिन्दी / EN</button>
-    <span id="connectionStatus" style="font-weight:bold;font-size:12px;margin-left:10px;">Connecting...</span>
-  </div>
+<header>
+<div>
+<h1>⚕️ Homeopathic Patient Management</h1>
+<small>Patient Records & Clinical Documentation</small>
+</div>
+<button id="mobileMenu" onclick="toggleMenu()">☰ Menu</button>
+<span id="connection" class="muted" style="color:white">Connecting…</span>
 </header>
 
-<div class="content">
-<!-- DASHBOARD -->
-<section class="page active" id="dashboard">
-  <h2 class="page-title">Dashboard</h2>
-  <div class="stats">
-    <div class="stat-card"><h3 id="totalPatients">0</h3><p>Total Patients</p></div>
-    <div class="stat-card"><h3 id="activePatients">0</h3><p>Active Patients</p></div>
-    <div class="stat-card"><h3 id="totalVisits">0</h3><p>Total Visits</p></div>
-    <div class="stat-card"><h3 id="todayVisits">0</h3><p>Today's Visits</p></div>
-    <div class="stat-card"><h3 id="totalRevenue">₹0</h3><p>Total Revenue</p></div>
-    <div class="stat-card"><h3 id="pendingBalance">₹0</h3><p>Pending Balance</p></div>
-  </div>
-  <div class="panel">
-    <h3>Quick Actions</h3>
-    <button class="btn" onclick="showPage('patients')">+ Register Patient</button>
-    <button class="btn" onclick="showPage('aiDoctor')">🤖 AI Remedy Prescriber</button>
-    <button class="btn" onclick="showPage('billing')">+ Create Bill</button>
-    <button class="btn" onclick="showPage('inventory')">+ Add Inventory</button>
-  </div>
-</section>
+<div class="layout">
+<aside id="sidebar">
+<nav id="nav">
+<button class="active" data-page="dashboard">▦ Dashboard</button>
+<button data-page="patients">＋ Patient Registration</button>
+<button data-page="patientList">☷ Patient List</button>
+<button data-page="caseHistory">▤ Case History</button>
+<button data-page="caseTaking">✎ Case Taking</button>
+<button data-page="visits">◷ Visits & Follow-up</button>
+<button data-page="medicines">⚕ Medicine Records</button>
+<button data-page="investigations">⌕ Investigations</button>
+<button data-page="appointments">▣ Appointments</button>
+<button data-page="billing">₹ Billing & Payments</button>
+<button data-page="inventory">▤ Medicine Inventory</button>
+<button data-page="reports">▥ Reports</button>
+<button data-page="prescription">▧ Prescription Pad</button>
+</nav>
+</aside>
 
-<!-- PATIENT REGISTRATION -->
-<section class="page" id="patients">
-  <h2 class="page-title">Patient Registration</h2>
-  <div class="panel">
-    <form id="patientForm">
-      <div class="form-grid">
-        <div class="form-group"><label>Patient Name *</label><input name="Patient_Name" required></div>
-        <div class="form-group"><label>Age</label><input type="number" name="Age" min="0"></div>
-        <div class="form-group">
-          <label>Gender</label>
-          <select name="Gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select>
-        </div>
-        <div class="form-group"><label>Mobile</label><input name="Mobile" type="tel"></div>
-        <div class="form-group"><label>Blood Group</label><select name="Blood_Group"><option value="">Select</option><option>A+</option><option>B+</option><option>O+</option><option>AB+</option></select></div>
-        <div class="form-group"><label>Occupation</label><input name="Occupation"></div>
-        <div class="form-group full"><label>Address</label><textarea name="Address"></textarea></div>
-        <div class="form-group"><label>Emergency Contact</label><input name="Emergency_Contact"></div>
-        <div class="form-group"><label>Status</label><select name="Status"><option>Active</option><option>Inactive</option></select></div>
-        <div class="form-group full"><label>Medical Notes</label><textarea name="Medical_Notes"></textarea></div>
-      </div>
-      <button class="btn btn-success" type="submit" style="margin-top:15px;">Save Patient</button>
-    </form>
-  </div>
-</section>
+<main>
 
-<!-- PATIENT LIST -->
-<section class="page" id="patientList">
-  <h2 class="page-title">Patient List</h2>
-  <div class="panel">
-    <input class="search-box" id="patientSearch" placeholder="Search patient..." oninput="searchPatients()">
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Patient ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Mobile</th><th>Status</th></tr></thead>
-        <tbody id="patientTable"><tr><td colspan="6">Loading...</td></tr></tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- CASE HISTORY -->
-<section class="page" id="caseHistory">
-  <h2 class="page-title">Case History</h2>
-  <div class="panel">
-    <form id="caseForm">
-      <div class="form-grid">
-        <div class="form-group full"><label>Select Patient *</label><select name="Patient_ID" class="patientDropdown" required></select></div>
-        <div class="form-group"><label>Complaint Duration</label><input name="Complaint_Duration"></div>
-        <div class="form-group full"><label>Chief Complaint</label><textarea name="Chief_Complaint"></textarea></div>
-        <div class="form-group full"><label>Physical & Mental Symptoms</label><textarea name="Physical_Symptoms"></textarea></div>
-      </div>
-      <button class="btn btn-success" type="submit" style="margin-top:15px;">Save Case History</button>
-    </form>
-  </div>
-</section>
-
-<!-- AI PRESCRIBER MODULE -->
-<section class="page" id="aiDoctor">
-  <h2 class="page-title">🤖 AI Homeopathic Remedy Prescriber</h2>
-  <div class="panel">
-    <div class="form-group full" style="margin-bottom:15px;">
-      <label>OpenRouter API Key (Pre-filled) *</label>
-      <input type="text" id="geminiApiKey" value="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">
-    </div>
-    <div class="form-grid">
-      <div class="form-group full">
-        <label>Select Patient *</label>
-        <select id="aiPatientSelect" class="patientDropdown" onchange="autoFetchPatientCase()"></select>
-      </div>
-      <div class="form-group full">
-        <label>Chief Complaint & Duration</label>
-        <textarea id="aiComplaint" placeholder="e.g., Chronic headache..."></textarea>
-      </div>
-      <div class="form-group full">
-        <label>Physical & Mental Symptoms</label>
-        <textarea id="aiSymptoms" placeholder="e.g., Thirstless..."></textarea>
-      </div>
-    </div>
-    <button class="btn btn-success" style="margin-top:15px;" onclick="generateAiRemedy()">✨ Analyze & Prescribe Remedy</button>
-  </div>
-  <div class="panel ai-box" id="aiResultBox" style="display:none;">
-    <div class="ai-title">🌿 AI Homeopathic Suggestion & Prescribed Medicines</div>
-    <div class="ai-suggestion-content" id="aiSuggestionText"></div>
-  </div>
-</section>
-
-<!-- VISITS -->
-<section class="page" id="visits">
-  <h2 class="page-title">Visits & Follow-up</h2>
-  <div class="panel">
-    <form id="visitForm">
-      <div class="form-grid">
-        <div class="form-group full"><label>Patient *</label><select name="Patient_ID" class="patientDropdown" required></select></div>
-        <div class="form-group"><label>Follow-up Date</label><input type="date" name="Followup_Date"></div>
-        <div class="form-group full"><label>Symptoms & Condition</label><textarea name="Symptoms"></textarea></div>
-      </div>
-      <button class="btn btn-success" type="submit" style="margin-top:15px;">Save Visit</button>
-    </form>
-  </div>
-</section>
-
-<!-- MEDICINES -->
-<section class="page" id="medicines">
-  <h2 class="page-title">Medicine Records</h2>
-  <div class="panel">
-    <form id="medicineForm">
-      <div class="form-grid">
-        <div class="form-group full"><label>Patient *</label><select name="Patient_ID" class="patientDropdown" required></select></div>
-        <div class="form-group"><label>Medicine Name</label><input name="Medicine_Name" required></div>
-        <div class="form-group"><label>Potency</label><input name="Potency"></div>
-        <div class="form-group"><label>Dosage & Frequency</label><input name="Dosage"></div>
-      </div>
-      <button class="btn btn-success" type="submit" style="margin-top:15px;">Save Medicine</button>
-    </form>
-  </div>
-</section>
-
-<!-- INVESTIGATIONS -->
-<section class="page" id="investigations">
-  <h2 class="page-title">Investigations</h2>
-  <div class="panel">
-    <form id="investigationForm">
-      <div class="form-grid">
-        <div class="form-group full"><label>Patient *</label><select name="Patient_ID" class="patientDropdown" required></select></div>
-        <div class="form-group"><label>Investigation Name</label><input name="Investigation_Name" required></div>
-        <div class="form-group full"><label>Result</label><textarea name="Result"></textarea></div>
-      </div>
-      <button class="btn btn-success" type="submit" style="margin-top:15px;">Save Investigation</button>
-    </form>
-  </div>
-</section>
-
-<!-- APPOINTMENTS -->
-<section class="page" id="appointments">
-  <h2 class="page-title">Appointments</h2>
-  <div class="panel">
-    <form id="appointmentForm">
-      <div class="form-grid">
-        <div class="form-group full"><label>Patient *</label><select name="Patient_ID" class="patientDropdown" required></select></div>
-        <div class="form-group"><label>Appointment Date</label><input type="date" name="Appointment_Date" required></div>
-        <div class="form-group"><label>Time</label><input type="time" name="Appointment_Time"></div>
-      </div>
-      <button class="btn btn-success" type="submit" style="margin-top:15px;">Schedule Appointment</button>
-    </form>
-  </div>
-</section>
-
-<!-- BILLING -->
-<section class="page" id="billing">
-  <h2 class="page-title">Billing & Payments</h2>
-  <div class="panel">
-    <form id="billingForm">
-      <div class="form-grid">
-        <div class="form-group full"><label>Patient *</label><select name="Patient_ID" class="patientDropdown" required></select></div>
-        <div class="form-group"><label>Subtotal (₹)</label><input type="number" name="Subtotal" id="billSub" required></div>
-        <div class="form-group"><label>Discount (₹)</label><input type="number" name="Discount" id="billDisc" value="0"></div>
-        <div class="form-group"><label>Paid (₹)</label><input type="number" name="Paid" id="billPaid" value="0"></div>
-      </div>
-      <button class="btn btn-success" type="submit" style="margin-top:15px;">Save Bill</button>
-    </form>
-  </div>
-</section>
-
-<!-- INVENTORY -->
-<section class="page" id="inventory">
-  <h2 class="page-title">Medicine Inventory</h2>
-  <div class="panel">
-    <form id="inventoryForm">
-      <div class="form-grid">
-        <div class="form-group"><label>Medicine Name *</label><input name="Medicine_Name" required></div>
-        <div class="form-group"><label>Potency</label><input name="Potency"></div>
-        <div class="form-group"><label>Quantity</label><input type="number" name="Quantity" value="0"></div>
-        <div class="form-group"><label>Sale Price (₹)</label><input type="number" name="Sale_Price"></div>
-      </div>
-      <button class="btn btn-success" type="submit" style="margin-top:15px;">Add Inventory</button>
-    </form>
-  </div>
-  <div class="panel" style="margin-top:20px;">
-    <h3>Inventory List</h3>
-    <button class="btn" onclick="loadInventory()">Refresh Inventory</button>
-    <div id="inventoryRecords" style="margin-top:15px;"></div>
-  </div>
-</section>
-
-<!-- REPORTS -->
-<section class="page" id="reports">
-  <h2 class="page-title">Reports</h2>
-  <div class="panel">
-    <button class="btn" onclick="generateSummary()">Generate System Summary</button>
-    <div id="reportOutput" style="margin-top:15px;"></div>
-  </div>
-</section>
-
+<section id="dashboard" class="page active">
+<h2>Dashboard</h2>
+<div class="grid">
+<div class="stat">Total Patients<b id="sPatients">0</b></div>
+<div class="stat">Active Patients<b id="sActive">0</b></div>
+<div class="stat">Total Visits<b id="sVisits">0</b></div>
+<div class="stat">Today's Visits<b id="sToday">0</b></div>
+<div class="stat">Appointments Today<b id="sAppointments">0</b></div>
+<div class="stat">Medicine Records<b id="sMedicines">0</b></div>
+<div class="stat">Inventory Items<b id="sInventory">0</b></div>
+<div class="stat">Total Revenue<b id="sRevenue">₹0</b></div>
+<div class="stat">Pending Balance<b id="sBalance">₹0</b></div>
 </div>
+<div class="card">
+<h3>System Status</h3>
+<div id="dashStatus" class="status">Loading…</div>
+<div class="actions">
+<button onclick="loadDashboard()">Refresh Dashboard</button>
+<button class="secondary" onclick="testConnection()">Test Connection</button>
+</div>
+</div>
+</section>
+
+<section id="patients" class="page">
+<h2>Patient Registration</h2>
+<div class="card">
+<form id="patientForm" class="grid">
+<div class="field"><label>Patient Name *</label><input name="Patient_Name" required></div>
+<div><label>Age</label><input name="Age" type="number" min="0"></div>
+<div><label>Gender</label><select name="Gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+<div><label>Mobile</label><input name="Mobile" inputmode="tel"></div>
+<div><label>Address</label><textarea name="Address"></textarea></div>
+<div><label>Occupation</label><input name="Occupation"></div>
+<div><label>Blood Group</label><select name="Blood_Group"><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+<div><label>Emergency Contact</label><input name="Emergency_Contact"></div>
+<div><label>Medical Notes</label><textarea name="Medical_Notes"></textarea></div>
+<div><label>Status</label><select name="Status"><option>Active</option><option>Inactive</option></select></div>
+<div class="actions" style="grid-column:1/-1">
+<button type="submit">Save Patient</button>
+<button type="reset" class="secondary">Clear</button>
+</div>
+</form>
+<div id="patientMsg" class="status"></div>
+</div>
+</section>
+
+<section id="patientList" class="page">
+<h2>Patient List</h2>
+<div class="card">
+<div class="grid">
+<div><label>Search by Name / ID / Mobile</label><input id="patientSearch" placeholder="Search…" oninput="debouncedPatients()"></div>
+<div class="actions" style="align-items:end"><button onclick="loadPatients()">Refresh</button></div>
+</div>
+<div id="patientsTable" class="tablewrap"></div>
+</div>
+</section>
+
+<section id="caseHistory" class="page">
+<h2>Case History</h2>
+<div class="card">
+<form id="caseHistoryForm" class="grid">
+<div><label>Patient *</label><select name="Patient_ID" class="patientSelect" required></select></div>
+<div><label>Date</label><input type="date" name="Date" class="today"></div>
+<div><label>Chief Complaint</label><textarea name="Chief_Complaint"></textarea></div>
+<div><label>Complaint Duration</label><input name="Complaint_Duration"></div>
+<div><label>Mental Symptoms</label><textarea name="Mental_Symptoms"></textarea></div>
+<div><label>Physical Symptoms</label><textarea name="Physical_Symptoms"></textarea></div>
+<div><label>Past History</label><textarea name="Past_History"></textarea></div>
+<div><label>Family History</label><textarea name="Family_History"></textarea></div>
+<div><label>Personal History</label><textarea name="Personal_History"></textarea></div>
+<div><label>Allergies</label><textarea name="Allergies"></textarea></div>
+<div><label>Other Notes</label><textarea name="Other_Notes"></textarea></div>
+<div class="actions"><button>Save Case History</button></div>
+</form>
+<div id="caseHistoryMsg" class="status"></div>
+</div>
+<div class="card"><h3>Saved Records</h3><div id="caseHistoryTable" class="tablewrap"></div></div>
+</section>
+  <section id="caseTaking" class="page">
+<h2>Detailed Case Taking</h2>
+<div class="card">
+<p>Homeopathy treatment में मरीज से प्रश्न पूछने की प्रक्रिया को Case Taking (रोगी का विस्तृत विवरण लेना) कहते हैं। इसमें बीमारी के लक्षणों के साथ शारीरिक, मानसिक, भावनात्मक और दैनिक जीवन से जुड़ी जानकारी दर्ज की जाती है।</p>
+<div class="notice">यह प्रश्नावली केवल मरीज द्वारा दी गई जानकारी दर्ज करने के लिए है। यह चिकित्सकीय जाँच या निदान का विकल्प नहीं है।</div>
+<form id="caseTakingForm">
+<div class="grid">
+<div><label>Patient *</label><select id="ctPatient" required class="patientSelect"></select></div>
+<div><label>Case Date</label><input id="ctDate" type="date" class="today"></div>
+</div>
+<div id="questionnaire"></div>
+<div class="actions">
+<button type="submit" id="saveCT">Save Case Taking</button>
+<button type="button" class="secondary" onclick="resetCT()">Clear Answers</button>
+</div>
+</form>
+<div id="ctMsg" class="status"></div>
+</div>
+
+<div class="card">
+<h3>AI Case Analyzer — Clinical Documentation Assistant</h3>
+<div class="notice">AI विश्लेषण के लिए मरीज की पहचान बताने वाली जानकारी हटाकर उत्तर Google Gemini को भेजे जाएंगे। आगे बढ़ने से पहले मरीज/अधिकृत अभिभावक की स्पष्ट सहमति लें। AI रिपोर्ट निदान, दवा या prescription नहीं देगी। वास्तविक मरीजों के संवेदनशील डेटा के लिए सुरक्षित access control आवश्यक है।</div>
+<label style="display:flex;gap:8px;align-items:flex-start;font-weight:500">
+<input type="checkbox" id="aiConsent" style="width:auto;margin-top:2px">
+मरीज/अधिकृत अभिभावक ने de-identified health information को AI सेवा के साथ साझा करने की स्पष्ट सहमति दी है।
+</label>
+<div class="actions">
+<button id="analyzeBtn" onclick="analyzeCT()" type="button">Analyze Saved Case</button>
+</div>
+<div id="aiMsg" class="status"></div>
+<div id="aiReport"></div>
+</div>
+
+<div class="card">
+<h3>Saved Case Taking Records</h3>
+<div class="grid">
+<div><label>Filter by Patient</label><select id="ctFilter" class="patientSelect" onchange="loadCaseTaking()"></select></div>
+<div class="actions" style="align-items:end"><button onclick="loadCaseTaking()">Refresh Records</button></div>
+</div>
+<div id="ctTable" class="tablewrap"></div>
+</div>
+</section>
+
+<section id="visits" class="page">
+<h2>Visits & Follow-up</h2>
+<div class="card">
+<form id="visitForm" class="grid">
+<div><label>Patient *</label><select name="Patient_ID" class="patientSelect" required></select></div>
+<div><label>Visit Date</label><input type="date" name="Visit_Date" class="today"></div>
+<div><label>Symptoms</label><textarea name="Symptoms"></textarea></div>
+<div><label>Patient Condition</label><textarea name="Patient_Condition"></textarea></div>
+<div><label>Follow-up Date</label><input type="date" name="Followup_Date"></div>
+<div><label>Notes</label><textarea name="Notes"></textarea></div>
+<div class="actions"><button>Save Visit</button></div>
+</form>
+<div id="visitMsg" class="status"></div>
+</div>
+<div class="card"><h3>Visit Records</h3><div id="visitsTable" class="tablewrap"></div></div>
+</section>
+
+<section id="medicines" class="page">
+<h2>Medicine Records</h2>
+<div class="card">
+<form id="medicineForm" class="grid">
+<div><label>Patient *</label><select name="Patient_ID" class="patientSelect" required></select></div>
+<div><label>Visit ID (optional)</label><input name="Visit_ID"></div>
+<div><label>Medicine Name</label><input name="Medicine_Name" required></div>
+<div><label>Potency / Strength</label><input name="Potency"></div>
+<div><label>Dosage (as recorded by qualified clinician)</label><input name="Dosage"></div>
+<div><label>Frequency</label><input name="Frequency"></div>
+<div><label>Duration</label><input name="Duration"></div>
+<div><label>Date</label><input type="date" name="Date_Prescribed" class="today"></div>
+<div><label>Notes</label><textarea name="Notes"></textarea></div>
+<div class="actions"><button>Save Record</button></div>
+</form>
+<div id="medicineMsg" class="status"></div>
+</div>
+<div class="card"><div id="medicinesTable" class="tablewrap"></div></div>
+</section>
+
+<section id="investigations" class="page">
+<h2>Investigations</h2>
+<div class="card">
+<form id="investigationForm" class="grid">
+<div><label>Patient *</label><select name="Patient_ID" class="patientSelect" required></select></div>
+<div><label>Investigation / Test</label><input name="Investigation_Name" required></div>
+<div><label>Test Date</label><input type="date" name="Test_Date" class="today"></div>
+<div><label>Result</label><textarea name="Result"></textarea></div>
+<div><label>Report Notes</label><textarea name="Report_Notes"></textarea></div>
+<div class="actions"><button>Save Investigation</button></div>
+</form>
+<div id="investigationMsg" class="status"></div>
+</div>
+<div class="card"><div id="investigationsTable" class="tablewrap"></div></div>
+</section>
+
+<section id="appointments" class="page">
+<h2>Appointments</h2>
+<div class="card">
+<form id="appointmentForm" class="grid">
+<div><label>Patient *</label><select name="Patient_ID" class="patientSelect" required></select></div>
+<div><label>Date *</label><input type="date" name="Appointment_Date" class="today" required></div>
+<div><label>Time</label><input type="time" name="Appointment_Time"></div>
+<div><label>Reason</label><input name="Reason"></div>
+<div><label>Status</label><select name="Status"><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select></div>
+<div><label>Notes</label><textarea name="Notes"></textarea></div>
+<div class="actions"><button>Save Appointment</button></div>
+</form>
+<div id="appointmentMsg" class="status"></div>
+</div>
+<div class="card"><div id="appointmentsTable" class="tablewrap"></div></div>
+</section>
+
+<section id="billing" class="page">
+<h2>Billing & Payments</h2>
+<div class="card">
+<form id="billingForm" class="grid">
+<div><label>Patient *</label><select name="Patient_ID" class="patientSelect" required></select></div>
+<div><label>Bill Date</label><input type="date" name="Bill_Date" class="today"></div>
+<div><label>Subtotal (₹)</label><input type="number" name="Subtotal" min="0" step=".01" required></div>
+<div><label>Discount (₹)</label><input type="number" name="Discount" min="0" step=".01" value="0"></div>
+<div><label>Paid (₹)</label><input type="number" name="Paid" min="0" step=".01" value="0"></div>
+<div><label>Payment Mode</label><select name="Payment_Mode"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option><option>Other</option></select></div>
+<div><label>Notes</label><textarea name="Notes"></textarea></div>
+<div class="actions"><button>Save Bill</button></div>
+</form>
+<div id="billingMsg" class="status"></div>
+</div>
+<div class="card"><div id="billingTable" class="tablewrap"></div></div>
+</section>
+
+<section id="inventory" class="page">
+<h2>Medicine Inventory</h2>
+<div class="card">
+<form id="inventoryForm" class="grid">
+<div><label>Medicine Name *</label><input name="Medicine_Name" required></div>
+<div><label>Potency</label><input name="Potency"></div>
+<div><label>Batch No.</label><input name="Batch_No"></div>
+<div><label>Quantity</label><input type="number" name="Quantity" min="0" value="0"></div>
+<div><label>Unit</label><input name="Unit" placeholder="bottle / pack"></div>
+<div><label>Purchase Price</label><input type="number" name="Purchase_Price" min="0" step=".01"></div>
+<div><label>Sale Price</label><input type="number" name="Sale_Price" min="0" step=".01"></div>
+<div><label>Expiry Date</label><input type="date" name="Expiry_Date"></div>
+<div><label>Supplier</label><input name="Supplier"></div>
+<div><label>Notes</label><textarea name="Notes"></textarea></div>
+<div class="actions"><button>Save Inventory Item</button></div>
+</form>
+<div id="inventoryMsg" class="status"></div>
+</div>
+
+<div class="card">
+<h3>Stock IN / OUT</h3>
+<form id="stockForm" class="grid">
+<div><label>Inventory Item</label><select name="Item_ID" id="stockItem" required></select></div>
+<div><label>Type</label><select name="Type"><option>IN</option><option>OUT</option></select></div>
+<div><label>Quantity</label><input type="number" name="Quantity" min=".01" step=".01" required></div>
+<div><label>Notes</label><input name="Notes"></div>
+<div class="actions"><button>Update Stock</button></div>
+</form>
+<div id="stockMsg" class="status"></div>
+</div>
+
+<div class="card"><h3>Current Inventory</h3><div id="inventoryTable" class="tablewrap"></div></div>
+<div class="card">
+<h3>Low Stock (≤ 5)</h3><div id="lowStockTable" class="tablewrap"></div>
+<h3>Expiry in next 90 days</h3><div id="expiryTable" class="tablewrap"></div>
+</div>
+</section>
+
+<section id="reports" class="page">
+<h2>Reports</h2>
+<div class="card">
+<div class="grid">
+<div><label>Patient</label><select id="reportPatient" class="patientSelect"></select></div>
+<div class="actions" style="align-items:end">
+<button onclick="patientReport()">Generate Patient Report</button>
+<button class="secondary" onclick="loadDashboard()">Refresh Summary</button>
+</div>
+</div>
+<div id="reportOutput"></div>
+</div>
+</section>
+
+<section id="prescription" class="page">
+<h2>Prescription Pad</h2>
+<div class="card no-print">
+<div class="grid">
+<div><label>Patient</label><select id="rxPatient" class="patientSelect" onchange="fillRxPatient()"></select></div>
+<div><label>Date</label><input id="rxDate" type="date" class="today"></div>
+<div><label>Clinician / Clinic Name</label><input id="rxClinic" placeholder="Clinic name"></div>
+</div>
+<label>Clinical notes / instructions (enter only as directed by qualified clinician)</label>
+<textarea id="rxNotes"></textarea>
+<div class="actions"><button onclick="printRx()">Print / Save as PDF</button></div>
+</div>
+<div class="card" id="rxPaper" style="min-height:450px">
+<div style="text-align:center;border-bottom:2px solid #087f5b;padding:15px">
+<h2 id="rxClinicTitle">Clinic / Practitioner</h2>
+<div>Patient Record</div>
+</div>
+<div class="grid" style="margin:18px 0">
+<div><b>Patient:</b> <span id="rxName">—</span></div>
+<div><b>Age / Gender:</b> <span id="rxAge">—</span></div>
+<div><b>Date:</b> <span id="rxDateText">—</span></div>
+<div><b>Patient ID:</b> <span id="rxId">—</span></div>
+</div>
+<hr>
+<h3>Notes</h3>
+<div id="rxNotesText" style="white-space:pre-wrap;min-height:160px"></div>
+<div style="margin-top:90px;text-align:right">Signature: ____________________</div>
+<p class="muted" style="margin-top:30px">This document is a record template. Clinical decisions must be made by a qualified health professional.</p>
+</div>
+</section>
+
+<footer class="muted" style="text-align:center;padding:18px">Designed by Edward</footer>
 </main>
 </div>
 
-<script>
-const API_URL = "https://script.google.com/macros/s/AKfycby4iwMWsf1Rwy2glxoZ3KHEs0rwbCVVkZJKnrTMHW1SjN0CC4PTbpvNSJGg2HH01QPW/exec";
+<iframe name="postFrame" id="postFrame" style="display:none"></iframe>
+  <script>
+const API_URL="https://script.google.com/macros/s/AKfycbyPwjPAGBBpW3rTiaWdsrFBgxB8NUj-TOEdxD6Xpjk0fnAYacrtT7NEYTGszTXTPcOv/exec";
 
-let allPatients = [];
-let currentLanguage = "en";
+let patientsCache=[],inventoryCache=[],lastCaseRecordId="",patientTimer;
 
-function showLoader(show) { document.getElementById("loader").style.display = show ? "flex" : "none"; }
-function notify(msg, err=false) {
-  Swal.fire({ title: err?'Error!':'Success!', text:msg, icon:err?'error':'success', timer:3000, showConfirmButton:false, toast:true, position:'top-end' });
+const $=id=>document.getElementById(id);
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function formData(form){
+return Object.fromEntries(new FormData(form).entries());
 }
 
-function api(action, data={}) {
-  return new Promise((resolve, reject) => {
-    const cb = "hpms_" + Date.now() + "_" + Math.floor(Math.random()*1000);
-    const script = document.createElement("script");
-    const params = new URLSearchParams({ action, data: JSON.stringify(data), callback: cb });
-    const timer = setTimeout(() => { cleanup(); reject(new Error("Timeout")); }, 20000);
-    function cleanup() { clearTimeout(timer); delete window[cb]; if(script.parentNode) script.parentNode.removeChild(script); }
-    window[cb] = function(res) { cleanup(); if(!res || res.success===false) reject(new Error(res?.error||"Failed")); else resolve(res); };
-    script.onerror = () => { cleanup(); reject(new Error("Network error")); };
-    script.src = API_URL + "?" + params.toString();
-    document.body.appendChild(script);
-  });
+function msg(id,text,ok=true){
+$(id).innerHTML='<span class="'+(ok?'success':'error')+'">'+esc(text)+'</span>';
 }
 
-function showPage(id, btn) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-  document.querySelectorAll(".menu button").forEach(b => b.classList.remove("active"));
-  if(btn) btn.classList.add("active");
-  document.getElementById("topTitle").textContent = id.replace(/([A-Z])/g, " $1");
-  if(id === "dashboard") loadDashboard();
-  if(id === "patientList") loadPatients();
-  if(id === "inventory") loadInventory();
-  if(["caseHistory","aiDoctor","visits","medicines","investigations","appointments","billing"].includes(id)) fillDropdowns();
+/* JSONP API */
+
+function jsonp(action,data={}){
+return new Promise((resolve,reject)=>{
+const cb="cb_"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+const script=document.createElement("script");
+
+const timer=setTimeout(()=>{
+finish(new Error("Server timeout. Internet/deployment check karein."));
+},25000);
+
+function finish(err,res){
+clearTimeout(timer);
+delete window[cb];
+script.remove();
+err?reject(err):resolve(res);
 }
 
-async function checkConn() {
-  try {
-    await api("test");
-    document.getElementById("connectionStatus").textContent = "● Connected";
-    document.getElementById("connectionStatus").style.color = "green";
-  } catch(e) {
-    document.getElementById("connectionStatus").textContent = "● Offline";
-    document.getElementById("connectionStatus").style.color = "red";
-  }
+window[cb]=r=>{
+if(r&&r.success===false&&!r.pending){
+return finish(new Error(r.error||r.message||"Request failed"));
+}
+finish(null,r);
+};
+
+script.onerror=()=>finish(new Error("API connection failed"));
+
+script.src=API_URL+
+"?action="+encodeURIComponent(action)+
+"&data="+encodeURIComponent(JSON.stringify(data))+
+"&callback="+cb;
+
+document.body.appendChild(script);
+});
 }
 
-async function loadDashboard() {
-  try {
-    const res = await api("dashboard");
-    document.getElementById("totalPatients").textContent = res.totalPatients || 0;
-    document.getElementById("activePatients").textContent = res.activePatients || 0;
-    document.getElementById("totalVisits").textContent = res.totalVisits || 0;
-    document.getElementById("todayVisits").textContent = res.todayVisits || 0;
-    document.getElementById("totalRevenue").textContent = "₹" + (res.totalRevenue || 0).toFixed(2);
-    document.getElementById("pendingBalance").textContent = "₹" + (res.pendingBalance || 0).toFixed(2);
-  } catch(e) {}
+async function api(action,data={}){
+return jsonp(action,data);
 }
 
-document.getElementById("patientForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  try {
-    showLoader(true);
-    const data = {}; new FormData(this).forEach((v,k)=>data[k]=v);
-    await api("savePatient", data);
-    notify("Patient saved successfully!");
-    this.reset();
-    loadPatients();
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+/* POST API WITH RESULT POLLING */
+
+function postRequest(action,data){
+return new Promise((resolve,reject)=>{
+
+const requestId="req_"+Date.now()+"_"+Math.random().toString(36).slice(2,12);
+
+const form=document.createElement("form");
+form.method="POST";
+form.action=API_URL;
+form.target="postFrame";
+form.style.display="none";
+
+const input=document.createElement("input");
+input.name="payload";
+input.value=JSON.stringify({
+requestId:requestId,
+action:action,
+data:data
 });
 
-document.getElementById("caseForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  try {
-    showLoader(true);
-    const data = {}; new FormData(this).forEach((v,k)=>data[k]=v);
-    await api("saveCaseHistory", data);
-    notify("Case history saved!");
-    this.reset();
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+form.appendChild(input);
+document.body.appendChild(form);
+form.submit();
+form.remove();
+
+let tries=0;
+
+const poll=async()=>{
+try{
+tries++;
+
+const r=await jsonp("getPostResult",{
+Request_ID:requestId
 });
 
-document.getElementById("visitForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  try {
-    showLoader(true);
-    const data = {}; new FormData(this).forEach((v,k)=>data[k]=v);
-    await api("saveVisit", data);
-    notify("Visit saved!");
-    this.reset();
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+if(r.pending){
+if(tries>=70){
+throw new Error("Request timeout. Thodi der baad dobara koshish karein.");
+}
+setTimeout(poll,1800);
+return;
+}
+
+if(!r.result||r.result.success===false){
+throw new Error((r.result&&r.result.error)||"Request failed");
+}
+
+resolve(r.result);
+
+}catch(e){
+if(String(e.message).includes("Request failed")||tries>=70){
+reject(e);
+}else{
+setTimeout(poll,1800);
+}
+}
+};
+
+setTimeout(poll,1800);
+});
+}
+
+/* NAVIGATION */
+
+function toggleMenu(){
+$("sidebar").classList.toggle("open");
+}
+
+document.querySelectorAll("#nav button").forEach(b=>{
+b.addEventListener("click",()=>{
+showPage(b.dataset.page);
+});
 });
 
-document.getElementById("medicineForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  try {
-    showLoader(true);
-    const data = {}; new FormData(this).forEach((v,k)=>data[k]=v);
-    await api("saveMedicine", data);
-    notify("Medicine record saved!");
-    this.reset();
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+function showPage(id){
+
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.toggle("active",p.id===id);
 });
 
-document.getElementById("investigationForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  try {
-    showLoader(true);
-    const data = {}; new FormData(this).forEach((v,k)=>data[k]=v);
-    await api("saveInvestigation", data);
-    notify("Investigation saved!");
-    this.reset();
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+document.querySelectorAll("#nav button").forEach(b=>{
+b.classList.toggle("active",b.dataset.page===id);
 });
 
-document.getElementById("appointmentForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  try {
-    showLoader(true);
-    const data = {}; new FormData(this).forEach((v,k)=>data[k]=v);
-    await api("saveAppointment", data);
-    notify("Appointment saved!");
-    this.reset();
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+$("sidebar").classList.remove("open");
+
+if(id==="dashboard")loadDashboard();
+if(id==="patientList")loadPatients();
+if(id==="caseHistory")loadRecords("getCaseHistory","caseHistoryTable");
+if(id==="caseTaking")loadCaseTaking();
+if(id==="visits")loadRecords("getVisits","visitsTable");
+if(id==="medicines")loadRecords("getMedicines","medicinesTable");
+if(id==="investigations")loadRecords("getInvestigations","investigationsTable");
+if(id==="appointments")loadRecords("getAppointments","appointmentsTable");
+if(id==="billing")loadRecords("getBills","billingTable");
+if(id==="inventory")loadInventory();
+}
+
+/* TABLE */
+
+function tableHTML(rows){
+
+if(!rows||!rows.length){
+return '<p class="muted">No records found.</p>';
+}
+
+const cols=Object.keys(rows[0]);
+
+return '<table><thead><tr>'+
+cols.map(c=>'<th>'+esc(c)+'</th>').join("")+
+'</tr></thead><tbody>'+
+rows.map(r=>'<tr>'+
+cols.map(c=>'<td>'+esc(r[c])+'</td>').join("")+
+'</tr>').join("")+
+'</tbody></table>';
+}
+
+/* CONNECTION */
+
+async function testConnection(){
+try{
+const r=await api("test");
+$("connection").textContent="● Connected";
+$("dashStatus").textContent=r.message+" — "+(r.spreadsheetName||"");
+}catch(e){
+$("connection").textContent="● Offline";
+$("dashStatus").textContent=e.message;
+}
+}
+
+/* DASHBOARD */
+
+async function loadDashboard(){
+try{
+const d=await api("dashboard");
+
+$("sPatients").textContent=d.totalPatients||0;
+$("sActive").textContent=d.activePatients||0;
+$("sVisits").textContent=d.totalVisits||0;
+$("sToday").textContent=d.todayVisits||0;
+$("sAppointments").textContent=d.todayAppointments||0;
+$("sMedicines").textContent=d.totalMedicineRecords||0;
+$("sInventory").textContent=d.totalInventoryItems||0;
+$("sRevenue").textContent="₹"+Number(d.totalRevenue||0).toFixed(2);
+$("sBalance").textContent="₹"+Number(d.pendingBalance||0).toFixed(2);
+
+$("dashStatus").textContent="Dashboard updated.";
+$("connection").textContent="● Connected";
+
+}catch(e){
+$("dashStatus").textContent=e.message;
+$("connection").textContent="● Offline";
+}
+}
+
+/* PATIENTS */
+
+async function loadPatients(){
+try{
+
+const r=await api("getPatients",{
+search:$("patientSearch")?.value||""
 });
 
-document.getElementById("billingForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  try {
-    showLoader(true);
-    const data = {}; new FormData(this).forEach((v,k)=>data[k]=v);
-    await api("saveBill", data);
-    notify("Bill saved!");
-    this.reset();
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+patientsCache=r.data||[];
+
+$("patientsTable").innerHTML=patientsCache.length?
+'<table><thead><tr>'+
+'<th>Patient ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Mobile</th><th>Status</th><th>Action</th>'+
+'</tr></thead><tbody>'+
+patientsCache.map(p=>
+'<tr>'+
+'<td>'+esc(p.Patient_ID)+'</td>'+
+'<td>'+esc(p.Patient_Name)+'</td>'+
+'<td>'+esc(p.Age)+'</td>'+
+'<td>'+esc(p.Gender)+'</td>'+
+'<td>'+esc(p.Mobile)+'</td>'+
+'<td>'+esc(p.Status)+'</td>'+
+'<td><button onclick="viewPatient('+JSON.stringify(String(p.Patient_ID))+')">View</button></td>'+
+'</tr>'
+).join("")+
+'</tbody></table>':
+'<p class="muted">No patients found.</p>';
+
+refreshPatientSelects();
+
+}catch(e){
+$("patientsTable").textContent=e.message;
+}
+}
+
+function debouncedPatients(){
+clearTimeout(patientTimer);
+patientTimer=setTimeout(loadPatients,350);
+}
+
+function refreshPatientSelects(){
+
+document.querySelectorAll(".patientSelect").forEach(sel=>{
+
+const keep=sel.value;
+
+sel.innerHTML='<option value="">Select Patient</option>'+
+patientsCache.map(p=>
+'<option value="'+esc(p.Patient_ID)+'">'+
+esc(p.Patient_Name)+' — '+esc(p.Patient_ID)+
+'</option>'
+).join("");
+
+if([...sel.options].some(o=>o.value===keep)){
+sel.value=keep;
+}
+
+});
+}
+
+async function viewPatient(id){
+try{
+const r=await api("getPatient",{Patient_ID:id});
+
+if(!r.data)throw Error("Patient not found");
+
+alert(Object.entries(r.data).map(([k,v])=>k+": "+v).join("\n"));
+
+}catch(e){
+alert(e.message);
+}
+}
+
+$("patientForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+try{
+const r=await api("savePatient",formData(e.target));
+
+msg("patientMsg",r.message+" | ID: "+r.Patient_ID);
+
+e.target.reset();
+
+await loadPatients();
+await loadDashboard();
+
+}catch(x){
+msg("patientMsg",x.message,false);
+}
 });
 
-document.getElementById("inventoryForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  try {
-    showLoader(true);
-    const data = {}; new FormData(this).forEach((v,k)=>data[k]=v);
-    await api("saveInventory", data);
-    notify("Inventory item saved!");
-    this.reset();
-    loadInventory();
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+/* COMMON SAVE FORMS */
+
+function bindSave(formId,action,msgId,after){
+
+$(formId).addEventListener("submit",async e=>{
+e.preventDefault();
+
+try{
+
+const r=await api(action,formData(e.target));
+
+msg(msgId,r.message||"Saved successfully");
+
+e.target.reset();
+
+document.querySelectorAll("#"+formId+" .today").forEach(x=>{
+x.value=new Date().toISOString().slice(0,10);
 });
 
-async function loadPatients() {
-  try {
-    showLoader(true);
-    const res = await api("getPatients");
-    allPatients = res.data || [];
-    document.getElementById("patientTable").innerHTML = allPatients.length ? allPatients.map(p => `
-      <tr><td>${p.Patient_ID}</td><td>${p.Patient_Name}</td><td>${p.Age}</td><td>${p.Gender}</td><td>${p.Mobile}</td><td>${p.Status}</td></tr>
-    `).join("") : '<tr><td colspan="6">No patients found</td></tr>';
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+if(after)await after();
+
+}catch(x){
+msg(msgId,x.message,false);
+}
+});
 }
 
-async function loadInventory() {
-  try {
-    showLoader(true);
-    const res = await api("getInventory");
-    const items = res.data || [];
-    document.getElementById("inventoryRecords").innerHTML = items.length ? `
-      <div class="table-wrap"><table>
-        <thead><tr><th>Item ID</th><th>Medicine</th><th>Potency</th><th>Quantity</th><th>Price</th></tr></thead>
-        <tbody>${items.map(i => `<tr><td>${i.Item_ID}</td><td>${i.Medicine_Name}</td><td>${i.Potency}</td><td>${i.Quantity} ${i.Unit||''}</td><td>₹${i.Sale_Price||0}</td></tr>`).join("")}</tbody>
-      </table></div>
-    ` : "No inventory items found";
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+bindSave("caseHistoryForm","saveCaseHistory","caseHistoryMsg",
+()=>loadRecords("getCaseHistory","caseHistoryTable"));
+
+bindSave("visitForm","saveVisit","visitMsg",
+()=>loadRecords("getVisits","visitsTable"));
+
+bindSave("medicineForm","saveMedicine","medicineMsg",
+()=>loadRecords("getMedicines","medicinesTable"));
+
+bindSave("investigationForm","saveInvestigation","investigationMsg",
+()=>loadRecords("getInvestigations","investigationsTable"));
+
+bindSave("appointmentForm","saveAppointment","appointmentMsg",
+()=>loadRecords("getAppointments","appointmentsTable"));
+
+bindSave("billingForm","saveBill","billingMsg",
+()=>loadRecords("getBills","billingTable"));
+
+async function loadRecords(action,target){
+try{
+const r=await api(action);
+$(target).innerHTML=tableHTML(r.data||[]);
+}catch(e){
+$(target).textContent=e.message;
+}
 }
 
-async function fillDropdowns() {
-  if(!allPatients.length) {
-    const res = await api("getPatients");
-    allPatients = res.data || [];
-  }
-  document.querySelectorAll(".patientDropdown").forEach(sel => {
-    sel.innerHTML = '<option value="">Select Patient</option>';
-    allPatients.forEach(p => {
-      const opt = document.createElement("option");
-      opt.value = p.Patient_ID;
-      opt.textContent = p.Patient_Name + " (" + p.Patient_ID + ")";
-      sel.appendChild(opt);
-    });
-  });
+/* CASE TAKING QUESTIONNAIRE */
+
+const sections=[
+
+["1. Personal Information",[
+"मरीज का पूरा नाम क्या है?",
+"उम्र कितनी है?",
+"पुरुष या महिला?",
+"वैवाहिक स्थिति क्या है?",
+"पेशा क्या है?",
+"निवास स्थान कहाँ है?",
+"वजन कितना है?",
+"लंबाई कितनी है?",
+"खान-पान कैसा है?"
+]],
+
+["2. Chief Complaints",[
+"आपको मुख्य समस्या क्या है?",
+"यह समस्या कब से है?",
+"बीमारी अचानक शुरू हुई या धीरे-धीरे?",
+"शुरुआत किस परिस्थिति में हुई?",
+"बीमारी लगातार रहती है या बीच-बीच में होती है?",
+"शरीर के किस हिस्से में परेशानी है?",
+"दर्द या परेशानी कितनी है?",
+"क्या पहले भी ऐसी समस्या हुई है?",
+"अभी तक कौन-कौन सी दवाइयाँ ली हैं?",
+"उनसे कितना फायदा हुआ?"
+]],
+
+["3. Modalities",[
+"ठंड में परेशानी बढ़ती है या गर्मी में?",
+"सुबह, दोपहर, शाम या रात में कब ज्यादा परेशानी होती है?",
+"चलने से परेशानी बढ़ती है या आराम करने से?",
+"लेटने से आराम मिलता है या बैठने से?",
+"दबाव देने से दर्द बढ़ता है या कम होता है?",
+"खुली हवा में अच्छा लगता है या बंद कमरे में?",
+"बारिश या मौसम बदलने से परेशानी होती है?",
+"भोजन करने से पहले या बाद में परेशानी बढ़ती है?"
+]],
+
+["4. Physical Generals",[
+"आपको गर्मी ज्यादा लगती है या ठंड?",
+"प्यास कितनी लगती है?",
+"पानी ठंडा पसंद है या सामान्य?",
+"भूख कैसी लगती है?",
+"किस प्रकार का भोजन पसंद है?",
+"मीठा, नमकीन, खट्टा या तीखा क्या पसंद है?",
+"पसीना कितना आता है?",
+"पसीना शरीर के किस हिस्से में अधिक आता है?",
+"नींद कैसी आती है?",
+"सुबह उठने पर तरोताजा महसूस करते हैं या थकान रहती है?",
+"कब्ज, दस्त या गैस की समस्या है?",
+"पेशाब सामान्य होता है?"
+]],
+
+["5. Mental Generals",[
+"क्या आपको जल्दी गुस्सा आता है?",
+"क्या आप छोटी-छोटी बातों पर परेशान हो जाते हैं?",
+"क्या आप अकेले रहना पसंद करते हैं?",
+"क्या आपको लोगों के साथ रहना अच्छा लगता है?",
+"क्या आप जल्दी डर जाते हैं?",
+"क्या भविष्य को लेकर चिंता रहती है?",
+"क्या आपको किसी बात का बार-बार विचार आता है?",
+"क्या आप छोटी बातों को लंबे समय तक याद रखते हैं?",
+"क्या आप जल्दी रो पड़ते हैं?",
+"क्या मानसिक तनाव का असर आपकी शारीरिक परेशानी पर पड़ता है?"
+]],
+
+["6. Sleep & Dreams",[
+"कितने घंटे सोते हैं?",
+"नींद जल्दी आती है या देर से?",
+"रात में बार-बार नींद खुलती है?",
+"किस करवट सोना पसंद करते हैं?",
+"क्या डरावने सपने आते हैं?",
+"क्या सपने याद रहते हैं?",
+"सुबह जल्दी नींद खुल जाती है?"
+]],
+
+["7. Past Medical History",[
+"पहले कौन-कौन सी बीमारियाँ हुई हैं?",
+"क्या Diabetes है?",
+"क्या High BP है?",
+"क्या Thyroid की समस्या है?",
+"क्या Asthma या एलर्जी है?",
+"पहले कोई ऑपरेशन हुआ है?",
+"क्या कोई पुरानी चोट लगी है?",
+"क्या पहले कभी अस्पताल में भर्ती हुए हैं?"
+]],
+
+["8. Family History",[
+"माता-पिता को कौन-कौन सी बीमारियाँ हैं?",
+"परिवार में Diabetes है?",
+"High BP की समस्या है?",
+"हृदय रोग का इतिहास है?",
+"कैंसर का इतिहास है?",
+"परिवार में कोई आनुवंशिक बीमारी है?"
+]],
+
+["9. महिला मरीजों के विशेष प्रश्न",[
+"मासिक धर्म नियमित है?",
+"कितने दिनों के अंतराल पर होता है?",
+"कितने दिनों तक रहता है?",
+"दर्द कितना होता है?",
+"रक्तस्राव सामान्य है या अधिक?",
+"सफेद पानी की समस्या है?",
+"गर्भावस्था या प्रसव का इतिहास क्या है?",
+"Menopause हुआ है या नहीं?"
+]],
+
+["10. Personal Habits",[
+"शाकाहारी हैं या मांसाहारी?",
+"चाय या कॉफी कितनी पीते हैं?",
+"रोजाना कितना पानी पीते हैं?",
+"व्यायाम करते हैं?",
+"मोबाइल या स्क्रीन का इस्तेमाल कितना करते हैं?",
+"दैनिक दिनचर्या कैसी है?",
+"काम के कारण तनाव रहता है?"
+]],
+
+["11. Homeopathic Case Taking के 5 विशेष प्रश्न",[
+"Location — परेशानी शरीर के किस हिस्से में है?",
+"Sensation — दर्द कैसा महसूस होता है?",
+"Modalities — किससे बढ़ता या घटता है?",
+"Concomitants — मुख्य बीमारी के साथ अन्य कौन-से लक्षण आते हैं?",
+"Peculiar Symptoms — बीमारी के कौन-से असामान्य या विशेष लक्षण हैं?"
+]]
+
+];
+
+function buildQuestionnaire(){
+
+let n=0;
+
+$("questionnaire").innerHTML=sections.map(([title,qs])=>
+
+'<div class="question-section">'+
+'<h3>'+esc(title)+'</h3>'+
+
+qs.map(q=>{
+
+const id="q_"+(n++);
+
+return '<div class="question">'+
+'<label for="'+id+'">'+esc(q)+'</label>'+
+'<textarea id="'+id+'" data-question="'+esc(q)+'" data-section="'+esc(title)+'" placeholder="उत्तर लिखें…"></textarea>'+
+'</div>';
+
+}).join("")+
+
+'</div>'
+
+).join("");
 }
 
-async function autoFetchPatientCase() {
-  const id = document.getElementById("aiPatientSelect").value;
-  if(!id) return;
-  try {
-    showLoader(true);
-    const res = await api("getCaseHistory", { Patient_ID: id });
-    if(res.data && res.data.length > 0) {
-      const c = res.data[res.data.length - 1];
-      document.getElementById("aiComplaint").value = c.Chief_Complaint || "";
-      document.getElementById("aiSymptoms").value = c.Physical_Symptoms || "";
-    }
-  } catch(e) {} finally { showLoader(false); }
+function collectAnswers(){
+
+const answers={};
+
+document.querySelectorAll("#questionnaire textarea").forEach(t=>{
+
+answers[t.dataset.section]??={};
+
+answers[t.dataset.section][t.dataset.question]=t.value.trim();
+
+});
+
+return answers;
 }
 
-async function generateAiRemedy() {
-  const apiKey = document.getElementById("geminiApiKey").value.trim();
-  const complaint = document.getElementById("aiComplaint").value.trim();
-  const symptoms = document.getElementById("aiSymptoms").value.trim();
+function resetCT(){
 
-  if(!apiKey) return notify("API Key missing", true);
-  if(!complaint && !symptoms) return notify("Enter symptoms or complaint", true);
+document.querySelectorAll("#questionnaire textarea").forEach(t=>{
+t.value="";
+});
 
-  const prompt = `Act as an expert Homeopathic Physician. Analyze the symptoms and give top 2-3 homeopathic remedies with potency and dosage:\nComplaint: ${complaint}\nSymptoms: ${symptoms}`;
+$("ctMsg").textContent="";
+$("aiReport").innerHTML="";
+$("aiConsent").checked=false;
 
-  try {
-    showLoader(true);
-    const res = await api("getAiRemedy", { prompt });
-    document.getElementById("aiSuggestionText").textContent = res.result;
-    document.getElementById("aiResultBox").style.display = "block";
-    notify("AI Remedy generated successfully!");
-  } catch(e) {
-    notify(e.message, true);
-  } finally {
-    showLoader(false);
-  }
+lastCaseRecordId="";
 }
 
-async function generateSummary() {
-  try {
-    showLoader(true);
-    const res = await api("dashboard");
-    document.getElementById("reportOutput").innerHTML = `
-      <div class="panel"><h3>Clinic Summary</h3>
-      <p><b>Total Patients:</b> ${res.totalPatients}</p>
-      <p><b>Active Patients:</b> ${res.activePatients}</p>
-      <p><b>Total Visits:</b> ${res.totalVisits}</p>
-      <p><b>Today's Visits:</b> ${res.todayVisits}</p>
-      <p><b>Total Revenue:</b> ₹${res.totalRevenue}</p></div>
-    `;
-  } catch(e) { notify(e.message, true); } finally { showLoader(false); }
+/* SAVE CASE TAKING */
+
+$("caseTakingForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+const patientId=$("ctPatient").value;
+
+if(!patientId){
+msg("ctMsg","Patient select karein.",false);
+return;
 }
 
-const translations = { "Dashboard": "डैशबोर्ड", "Patient Registration": "मरीज पंजीकरण", "Patient List": "मरीज सूची" };
-function toggleLanguage() {
-  currentLanguage = currentLanguage === "en" ? "hi" : "en";
-  notify(currentLanguage === "hi" ? "हिंदी मेनू सक्रिय" : "English active");
+try{
+
+$("saveCT").disabled=true;
+
+const r=await postRequest("saveCaseTaking",{
+
+Patient_ID:patientId,
+
+Case_Date:$("ctDate").value||new Date().toISOString().slice(0,10),
+
+Answers_JSON:collectAnswers()
+
+});
+
+lastCaseRecordId=r.Record_ID||"";
+
+msg("ctMsg",(r.message||"Saved")+" | Record ID: "+lastCaseRecordId);
+
+await loadCaseTaking();
+
+}catch(x){
+
+msg("ctMsg",x.message,false);
+
+}finally{
+
+$("saveCT").disabled=false;
+
 }
 
-window.addEventListener("load", () => { checkConn(); loadDashboard(); loadPatients(); });
+});
+
+/* GET CASE TAKING */
+
+async function loadCaseTaking(){
+
+try{
+
+const id=$("ctFilter").value;
+
+const r=await api("getCaseTaking",id?{Patient_ID:id}:{});
+
+$("ctTable").innerHTML=tableHTML(r.data||[]);
+
+}catch(e){
+
+$("ctTable").textContent=e.message;
+
+}
+
+}
+
+/* AI CASE ANALYZER */
+
+async function analyzeCT(){
+
+if(!$("aiConsent").checked){
+
+msg("aiMsg","AI analysis se pehle explicit consent checkbox select karein.",false);
+
+return;
+}
+
+if(!lastCaseRecordId){
+
+msg("aiMsg","Pehle Case Taking save karein. Uske baad AI analysis karein.",false);
+
+return;
+}
+
+try{
+
+$("analyzeBtn").disabled=true;
+
+$("aiReport").innerHTML="";
+
+msg("aiMsg","AI documentation summary taiyar ho rahi hai…");
+
+const r=await postRequest("analyzeCaseTaking",{
+
+Record_ID:lastCaseRecordId,
+
+Consent:true
+
+});
+
+msg("aiMsg","Analysis complete. Model: "+(r.model||"Gemini"));
+
+$("aiReport").innerHTML=
+'<h3>AI Documentation Summary</h3>'+
+'<div class="report">'+esc(r.report||"No report returned")+'</div>'+
+'<p class="muted">'+esc(r.disclaimer||"Not a diagnosis or prescription.")+'</p>';
+
+}catch(e){
+
+msg("aiMsg",e.message,false);
+
+}finally{
+
+$("analyzeBtn").disabled=false;
+
+}
+
+}
+
+/* INVENTORY */
+
+async function loadInventory(){
+
+try{
+
+const r=await api("getInventory");
+
+inventoryCache=r.data||[];
+
+$("inventoryTable").innerHTML=tableHTML(inventoryCache);
+
+$("stockItem").innerHTML=
+'<option value="">Select Item</option>'+
+inventoryCache.map(i=>
+'<option value="'+esc(i.Item_ID)+'">'+
+esc(i.Medicine_Name)+' ('+esc(i.Item_ID)+') — Stock '+esc(i.Quantity)+
+'</option>'
+).join("");
+
+const low=await api("getLowStock",{limit:5});
+
+$("lowStockTable").innerHTML=tableHTML(low.data||[]);
+
+const exp=await api("getExpiringMedicines",{days:90});
+
+$("expiryTable").innerHTML=tableHTML(exp.data||[]);
+
+}catch(e){
+
+$("inventoryTable").textContent=e.message;
+
+}
+
+}
+
+bindSave("inventoryForm","saveInventory","inventoryMsg",loadInventory);
+
+/* STOCK TRANSACTION */
+
+$("stockForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+try{
+
+const r=await api("stockTransaction",formData(e.target));
+
+msg("stockMsg",r.message+" | New stock: "+r.Current_Stock);
+
+e.target.reset();
+
+await loadInventory();
+
+}catch(x){
+
+msg("stockMsg",x.message,false);
+
+}
+
+});
+
+/* PATIENT REPORT */
+
+async function patientReport(){
+
+const id=$("reportPatient").value;
+
+if(!id){
+
+$("reportOutput").textContent="Patient select karein.";
+
+return;
+}
+
+try{
+
+const p=await api("getPatient",{Patient_ID:id});
+
+const actions=[
+["Case History","getCaseHistory"],
+["Visits","getVisits"],
+["Medicine Records","getMedicines"],
+["Investigations","getInvestigations"],
+["Appointments","getAppointments"],
+["Bills","getBills"],
+["Case Taking","getCaseTaking"]
+];
+
+let html=
+'<h3>Patient Summary</h3>'+
+'<div class="report">'+esc(JSON.stringify(p.data,null,2))+'</div>';
+
+for(const [title,action] of actions){
+
+const r=await api(action,{Patient_ID:id});
+
+html+='<h3 style="margin-top:18px">'+title+'</h3>'+
+tableHTML(r.data||[]);
+
+}
+
+$("reportOutput").innerHTML=html;
+
+}catch(e){
+
+$("reportOutput").textContent=e.message;
+
+}
+
+}
+
+/* PRESCRIPTION PAD */
+
+async function fillRxPatient(){
+
+const id=$("rxPatient").value;
+
+if(!id)return;
+
+try{
+
+const r=await api("getPatient",{Patient_ID:id});
+
+const p=r.data||{};
+
+$("rxName").textContent=p.Patient_Name||"—";
+
+$("rxAge").textContent=(p.Age||"—")+" / "+(p.Gender||"—");
+
+$("rxId").textContent=p.Patient_ID||"—";
+
+}catch(e){
+
+alert(e.message);
+
+}
+
+}
+
+function printRx(){
+
+$("rxClinicTitle").textContent=$("rxClinic").value||"Clinic / Practitioner";
+
+$("rxDateText").textContent=$("rxDate").value||new Date().toLocaleDateString();
+
+$("rxNotesText").textContent=$("rxNotes").value;
+
+window.print();
+
+}
+
+/* INITIALIZATION */
+
+function initDates(){
+
+document.querySelectorAll(".today").forEach(x=>{
+
+if(!x.value){
+
+x.value=new Date().toISOString().slice(0,10);
+
+}
+
+});
+
+}
+
+async function initializeApp(){
+
+buildQuestionnaire();
+
+initDates();
+
+await testConnection();
+
+try{
+
+await loadPatients();
+
+}catch(e){}
+
+await loadDashboard();
+
+}
+
+initializeApp();
+
 </script>
 </body>
 </html>
